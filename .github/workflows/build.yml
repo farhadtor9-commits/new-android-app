@@ -40,11 +40,15 @@ jobs:
         run: |
           cd "$PROJECT_DIR"
           npm run build
-
       - name: Build Android APK
         run: |
           cd "$PROJECT_DIR"
+          npx cap add android
           npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
