@@ -14,7 +14,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -28,35 +28,29 @@ jobs:
       - name: Extract ZIP
         run: |
           unzip -q new-app.zip -d project
-          echo "PROJECT_DIR=$(find project -name package.json -print -quit | xargs dirname)" >> $GITHUB_ENV
+          echo "PROJECT_DIR=$(dirname "$(find project -name package.json -print -quit)")" >> $GITHUB_ENV
 
       - name: Install dependencies
         run: |
           cd "$PROJECT_DIR"
           npm install --legacy-peer-deps
-          npm install --legacy-peer-deps @capacitor/cli @capacitor/android
+          npm install @capacitor/core @capacitor/cli @capacitor/android --legacy-peer-deps
 
-            - name: Build Android APK
-        run: |
-          cd "$PROJECT_DIR"
-          npx cap init "New Android App" "com.example.newandroidapp" --web-dir dist --npm-client npm
-          npx cap add android
-          npx cap sync android
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
+      - name: Build Web App
         run: |
           cd "$PROJECT_DIR"
           npm run build
-      - name: Build Android APK
+
+      - name: Configure Capacitor
         run: |
           cd "$PROJECT_DIR"
+          npx cap init "New Android App" "com.example.newandroidapp" --web-dir dist
           npx cap add android
+
+      - name: Build APK
+        run: |
+          cd "$PROJECT_DIR"
           npx cap sync android
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-      
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
