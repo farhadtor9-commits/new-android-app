@@ -1,0 +1,56 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Extract ZIP
+        run: |
+          unzip -q new-app.zip -d project
+          echo "PROJECT_DIR=$(find project -name package.json -print -quit | xargs dirname)" >> $GITHUB_ENV
+
+      - name: Install dependencies
+        run: |
+          cd "$PROJECT_DIR"
+          npm install --legacy-peer-deps
+          npm install --legacy-peer-deps @capacitor/cli @capacitor/android
+
+      - name: Build web app
+        run: |
+          cd "$PROJECT_DIR"
+          npm run build
+
+      - name: Build Android APK
+        run: |
+          cd "$PROJECT_DIR"
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: new-app-apk
+          path: project/**/android/app/build/outputs/apk/debug/*.apk
