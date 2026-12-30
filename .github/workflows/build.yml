@@ -36,7 +36,15 @@ jobs:
           npm install --legacy-peer-deps
           npm install --legacy-peer-deps @capacitor/cli @capacitor/android
 
-      - name: Build web app
+            - name: Build Android APK
+        run: |
+          cd "$PROJECT_DIR"
+          npx cap init "New Android App" "com.example.newandroidapp" --web-dir dist --npm-client npm
+          npx cap add android
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
         run: |
           cd "$PROJECT_DIR"
           npm run build
